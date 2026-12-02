@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Anatomy of a Match: What Foundation Model Whole Slide Retrieval Actually Compares</title>
+<meta name="description" content="Whole slide image retrieval built on pathology foundation models matches the patient and the hospital before the diagnosis. The diagnostic signal is still in the embeddings, and a severity order emerges without supervision.">
+
+<!-- Social preview: link previews need absolute URLs. Change both if the page moves. -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sudeonder.github.io/anatomy-of-a-match/">
+<meta property="og:title" content="The Anatomy of a Match">
+<meta property="og:description" content="What foundation model whole slide retrieval actually compares: provenance first, diagnosis second. ML4H 2026.">
+<meta property="og:image" content="https://sudeonder.github.io/anatomy-of-a-match/assets/social-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="data:,">
+<link rel="preload" href="assets/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+<style>
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(assets/fonts/source-serif-4-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 400; font-display: swap;
+  src: url(assets/fonts/source-serif-4-latin-400-italic.woff2) format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url(assets/fonts/source-serif-4-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url(assets/fonts/source-serif-4-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(assets/fonts/source-sans-3-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url(assets/fonts/source-sans-3-latin-600-normal.woff2) format("woff2"); }
+
+:root {
+  color-scheme: light;
+  --ink: #161616;
+  --muted: #5c5c5c;
+  --rule: #cfcfcf;
+  --link: #1d4e89;
+  /* same diagnosis / different diagnosis: the color-blind-safe pair of the paper's figures */
+  --same: #0072b2;
+  --diff: #c15400;
+  --serif: "Source Serif 4", Georgia, serif;
+  --sans: "Source Sans 3", system-ui, sans-serif;
+  --text: 44rem;
+  --wide: 62rem;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--link); text-underline-offset: 0.15em; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+.page { width: min(100% - 2rem, var(--wide)); margin-inline: auto; }
+.col { max-width: var(--text); margin-inline: auto; }
+
+/* ---------- Header ---------- */
+.paper-head { padding: 3.5rem 0 2.5rem; text-align: center; }
+.paper-head h1 {
+  margin: 0 auto;
+  max-width: 22em;
+  font-size: clamp(1.8rem, 4.2vw, 2.7rem);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+}
+.paper-head h1 .sub { display: block; margin-top: 0.35em; font-size: 0.62em; font-weight: 600; line-height: 1.3; }
+.authors { margin: 1.4rem 0 0; font-size: 1.15rem; }
+.affil { margin: 0.3rem 0 0; color: var(--muted); font-family: var(--sans); font-size: 1rem; }
+.venue { margin: 0.9rem 0 0; font-family: var(--sans); font-size: 1rem; font-weight: 600; }
+.links {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem 1.6rem;
+  margin: 1.2rem 0 0; padding: 0; list-style: none;
+  font-family: var(--sans); font-size: 1.05rem; font-weight: 600;
+}
+
+/* ---------- Example queries ---------- */
+.examples { border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+.example {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  gap: 2rem;
+  padding: 1.5rem 0;
+}
+.example + .example { border-top: 1px solid var(--rule); }
+.example h2 { margin: 0; font-size: 1.3rem; line-height: 1.25; }
+.example .meta { margin: 0.15rem 0 0.7rem; font-family: var(--sans); font-size: 0.95rem; color: var(--muted); }
+.example .query { width: 7.5rem; margin: 0 0 0.8rem; }
+.example .query img { width: 100%; outline: 2px solid var(--ink); }
+.example .query figcaption { margin-top: 0.35rem; font-family: var(--sans); font-size: 0.88rem; color: var(--muted); }
+.example p.says { margin: 0; font-size: 1rem; line-height: 1.5; }
+
+.rowlbl { margin: 0 0 0.45rem; font-family: var(--sans); font-size: 0.95rem; font-weight: 600; }
+.strip + .rowlbl { margin-top: 1.1rem; }
+.strip { display: flex; gap: 0.7rem; margin: 0; padding: 0; list-style: none; }
+.strip li { flex: 1 1 0; min-width: 0; }
+.strip img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #fff; }
+.strip .same img { outline: 2px solid var(--same); }
+.strip .diff img { outline: 2px solid var(--diff); }
+.strip .lbl { display: block; margin-top: 0.4rem; font-family: var(--sans); font-size: 0.88rem; line-height: 1.3; color: var(--muted); }
+.strip .lbl b { font-weight: 600; }
+.strip .same .lbl b { color: var(--same); }
+.strip .diff .lbl b { color: var(--diff); }
+.strip .own { display: block; color: var(--ink); }
+.examples-note { margin: 0.7rem auto 0; font-family: var(--sans); font-size: 0.93rem; line-height: 1.45; color: var(--muted); }
+.key-same { color: var(--same); font-weight: 600; }
+.key-diff { color: var(--diff); font-weight: 600; }
+
+/* ---------- Sections ---------- */
+section { padding: 2.75rem 0 0; }
+section h2.sec { margin: 0 0 0.9rem; font-size: 1.6rem; line-height: 1.25; }
+h3 { margin: 1.6rem 0 0.4rem; font-size: 1.2rem; line-height: 1.3; }
+p { margin: 0 0 1rem; }
+
+figure.fig { margin: 1.75rem 0 0; }
+figure.fig figcaption { max-width: var(--text); margin: 0.7rem auto 0; font-family: var(--sans); font-size: 0.95rem; line-height: 1.45; color: var(--muted); }
+figure.fig figcaption b { color: var(--ink); font-weight: 600; }
+.zoom-hint { display: none; }
+
+/* ---------- Findings table ---------- */
+table { border-collapse: collapse; width: 100%; }
+.dims { margin-top: 1.25rem; font-size: 1rem; line-height: 1.5; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+.dims th, .dims td { padding: 0.7rem 0.9rem 0.7rem 0; text-align: left; vertical-align: top; }
+.dims thead th { font-family: var(--sans); font-size: 0.93rem; font-weight: 600; border-bottom: 1px solid var(--ink); }
+.dims tbody tr + tr th, .dims tbody tr + tr td { border-top: 1px solid var(--rule); }
+.dims tbody th { width: 9.5rem; font-weight: 700; }
+.dims td.q { width: 17rem; font-style: italic; }
+.dims td:last-child { padding-right: 0; }
+.dims.setup tbody th { width: 11rem; }
+
+/* ---------- Measures ---------- */
+.formula { margin: 0.9rem 0 1rem; text-align: center; font-size: 1.15rem; }
+.formula var, p var { font-style: italic; }
+.plain { margin: 0 0 1rem; padding-left: 1.3rem; }
+.plain li + li { margin-top: 0.35rem; }
+
+/* ---------- Results tables ---------- */
+.table-wrap { max-width: 50rem; margin: 1.25rem auto 0; overflow-x: auto; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+.table-wrap + .table-wrap { margin-top: 2rem; }
+table.results { font-family: var(--sans); font-size: 1rem; font-variant-numeric: tabular-nums lining-nums; }
+.results caption { caption-side: top; padding: 0.55rem 0; text-align: left; font-weight: 600; border-bottom: 1px solid var(--ink); }
+.results th, .results td { padding: 0.32rem 0.8rem; text-align: right; vertical-align: top; }
+.results td { white-space: nowrap; }
+.results thead th { padding-top: 0.6rem; padding-bottom: 0.45rem; font-weight: 400; font-style: italic; color: var(--muted); vertical-align: bottom; }
+.results thead th:first-child, .results th[scope="row"] { text-align: left; font-weight: 400; padding-left: 0; }
+.results th[scope="row"] { color: var(--ink); font-style: normal; }
+.results td:last-child, .results th:last-child { padding-right: 0; }
+.results tbody tr:first-child th, .results tbody tr:first-child td { border-top: 1px solid var(--rule); padding-top: 0.5rem; }
+.results thead + tbody tr:first-child th, .results thead + tbody tr:first-child td { border-top: 1px solid var(--ink); }
+.results tbody tr:last-child th, .results tbody tr:last-child td { padding-bottom: 0.5rem; }
+.results .p { color: var(--muted); }
+.results .ctrl th, .results .ctrl td { color: var(--muted); }
+.results .best { font-weight: 600; }
+.table-note { font-family: var(--sans); font-size: 0.95rem; line-height: 1.45; color: var(--muted); margin-top: 0.7rem; }
+
+/* ---------- Citation ---------- */
+.cite { position: relative; }
+.cite pre {
+  margin: 0; padding: 1rem 1.1rem;
+  background: #f3f3f3; border: 1px solid var(--rule);
+  overflow-x: auto; font-size: 0.88rem; line-height: 1.5;
+}
+.copy {
+  position: absolute; top: 0.5rem; right: 0.5rem;
+  padding: 0.2rem 0.7rem;
+  font: 600 0.9rem var(--sans);
+  color: var(--ink); background: #fff; border: 1px solid var(--ink); cursor: pointer;
+}
+.copy:hover { background: var(--ink); color: #fff; }
+
+footer { margin-top: 3rem; padding: 1.5rem 0 3.5rem; border-top: 1px solid var(--rule); font-family: var(--sans); font-size: 0.93rem; color: var(--muted); }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 800px) {
+  body { font-size: 1.0625rem; }
+  .paper-head { padding-top: 2.25rem; }
+  .example { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .strip { gap: 0.4rem; }
+  .strip .lbl { font-size: 0.78rem; }
+  .dims thead { display: none; }
+  .dims tbody th, .dims td, .dims td.q { display: block; width: auto; padding: 0 0 0.3rem; border-top: 0 !important; }
+  .dims tbody th { padding-top: 0.8rem; }
+  .dims tbody tr + tr th { border-top: 1px solid var(--rule) !important; }
+  .dims td:last-child { padding-bottom: 0.8rem; }
+  table.results { font-size: 0.9rem; }
+  .results th, .results td { padding-left: 0.4rem; padding-right: 0.4rem; }
+  .zoom-hint { display: inline; }
+}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<header class="paper-head">
+  <h1>The Anatomy of a Match
+    <span class="sub">What Foundation Model Whole Slide Retrieval Actually Compares</span></h1>
+
+  <!-- EDIT: link each name to a homepage if you want. -->
+  <p class="authors">Sude &Ouml;nder, Selim Aksoy</p>
+  <p class="affil">Department of Computer Engineering, Bilkent University, Ankara, T&uuml;rkiye</p>
+  <p class="venue">Machine Learning for Health (ML4H) 2026</p>
+
+  <ul class="links">
+    <li><a href="https://openreview.net/pdf?id=WvwJqw1lqC">Paper</a></li>
+    <li><a href="https://github.com/sudeonder/dp-foundation-models">Code</a></li>
+    <li><a href="assets/poster.pdf">Poster</a></li>
+    <li><a href="#citation">BibTeX</a></li>
+  </ul>
+</header>
+
+<main>
+
+<div class="examples" role="group" aria-label="Two example queries, each with its top five results under two protocols">
+
+  <article class="example">
+    <div>
+      <h2>An atypical query</h2>
+      <p class="meta">Flat epithelial atypia (FEA), BRACS, Virchow2</p>
+      <figure class="query">
+        <img src="assets/thumbs/BRACS_1773.webp" width="320" height="320" alt="Thumbnail of the query slide, flat epithelial atypia.">
+        <figcaption>Query slide</figcaption>
+      </figure>
+      <p class="says">With only the query slide left out, the top match has the right diagnosis, but it is another slide of the same patient, like four of the top five. With the patient left out, none of the top five is flat epithelial atypia.</p>
+    </div>
+    <div>
+      <p class="rowlbl">Top 5, query slide left out</p>
+      <ol class="strip">
+        <li class="same"><img src="assets/thumbs/BRACS_1777.webp" width="320" height="320" alt="Rank 1: flat epithelial atypia, from the query's own patient."><span class="lbl"><b>FEA</b><span class="own">same patient</span></span></li>
+        <li class="same"><img src="assets/thumbs/BRACS_1774.webp" width="320" height="320" alt="Rank 2: flat epithelial atypia, from the query's own patient."><span class="lbl"><b>FEA</b><span class="own">same patient</span></span></li>
+        <li class="diff"><img src="assets/thumbs/BRACS_1780.webp" width="320" height="320" alt="Rank 3: usual ductal hyperplasia, from the query's own patient."><span class="lbl"><b>UDH</b><span class="own">same patient</span></span></li>
+        <li class="diff"><img src="assets/thumbs/BRACS_1918.webp" width="320" height="320" alt="Rank 4: usual ductal hyperplasia."><span class="lbl"><b>UDH</b></span></li>
+        <li class="same"><img src="assets/thumbs/BRACS_1775.webp" width="320" height="320" alt="Rank 5: flat epithelial atypia, from the query's own patient."><span class="lbl"><b>FEA</b><span class="own">same patient</span></span></li>
+      </ol>
+      <p class="rowlbl">Top 5, patient left out</p>
+      <ol class="strip">
+        <li class="diff"><img src="assets/thumbs/BRACS_1918.webp" width="320" height="320" alt="Rank 1: usual ductal hyperplasia."><span class="lbl"><b>UDH</b></span></li>
+        <li class="diff"><img src="assets/thumbs/BRACS_1812.webp" width="320" height="320" alt="Rank 2: invasive carcinoma."><span class="lbl"><b>IC</b></span></li>
+        <li class="diff"><img src="assets/thumbs/BRACS_1003707.webp" width="320" height="320" alt="Rank 3: usual ductal hyperplasia."><span class="lbl"><b>UDH</b></span></li>
+        <li class="diff"><img src="assets/thumbs/BRACS_1640.webp" width="320" height="320" alt="Rank 4: pathological benign."><span class="lbl"><b>PB</b></span></li>
+        <li class="diff"><img src="assets/thumbs/BRACS_1003699.webp" width="320" height="320" alt="Rank 5: invasive carcinoma."><span class="lbl"><b>IC</b></span></li>
+      </ol>
+    </div>
+  </article>
+
+  <article class="example">
+    <div>
+      <h2>A malignant query</h2>
+      <p class="meta">Ductal carcinoma in situ (DCIS), BRACS, Virchow2</p>
+      <figure class="query">
+        <img src="assets/thumbs/BRACS_1367.webp" width="320" height="320" alt="Thumbnail of the query slide, ductal carcinoma in situ.">
+        <figcaption>Query slide</figcaption>
+      </figure>
+      <p class="says">The top match is again correct and again from the query's own patient. With the patient left out, the top match is an invasive carcinoma, and the right diagnosis first appears at rank 4.</p>
+    </div>
+    <div>
+      <p class="rowlbl">Top 5, query slide left out</p>
+      <ol class="strip">
+        <li class="same"><img src="assets/thumbs/BRACS_1366.webp" width="320" height="320" loading="lazy" alt="Rank 1: ductal carcinoma in situ, from the query's own patient."><span class="lbl"><b>DCIS</b><span class="own">same patient</span></span></li>
+        <li class="diff"><img src="assets/thumbs/BRACS_1368.webp" width="320" height="320" loading="lazy" alt="Rank 2: invasive carcinoma, from the query's own patient."><span class="lbl"><b>IC</b><span class="own">same patient</span></span></li>
+        <li class="diff"><img src="assets/thumbs/BRACS_747.webp" width="320" height="320" loading="lazy" alt="Rank 3: invasive carcinoma."><span class="lbl"><b>IC</b></span></li>
+        <li class="diff"><img src="assets/thumbs/BRACS_1361.webp" width="320" height="320" loading="lazy" alt="Rank 4: invasive carcinoma, from the query's own patient."><span class="lbl"><b>IC</b><span class="own">same patient</span></span></li>
+        <li class="diff"><img src="assets/thumbs/BRACS_1228.webp" width="320" height="320" loading="lazy" alt="Rank 5: atypical ductal hyperplasia."><span class="lbl"><b>ADH</b></span></li>
+      </ol>
+      <p class="rowlbl">Top 5, patient left out</p>
+      <ol class="strip">
+        <li class="diff"><img src="assets/thumbs/BRACS_747.webp" width="320" height="320" loading="lazy" alt="Rank 1: invasive carcinoma."><span class="lbl"><b>IC</b></span></li>
+        <li class="diff"><img src="assets/thumbs/BRACS_1228.webp" width="320" height="320" loading="lazy" alt="Rank 2: atypical ductal hyperplasia."><span class="lbl"><b>ADH</b></span></li>
+        <li class="diff"><img src="assets/thumbs/BRACS_1595.webp" width="320" height="320" loading="lazy" alt="Rank 3: usual ductal hyperplasia."><span class="lbl"><b>UDH</b></span></li>
+        <li class="same"><img src="assets/thumbs/BRACS_1811.webp" width="320" height="320" loading="lazy" alt="Rank 4: ductal carcinoma in situ."><span class="lbl"><b>DCIS</b></span></li>
+        <li class="diff"><img src="assets/thumbs/BRACS_1925.webp" width="320" height="320" loading="lazy" alt="Rank 5: atypical ductal hyperplasia."><span class="lbl"><b>ADH</b></span></li>
+      </ol>
+    </div>
+  </article>
+
+</div>
+<p class="examples-note col">The two queries of Figure 1 in the paper, results ranked left to right. <span class="key-same">Blue</span>: same diagnosis as the query. <span class="key-diff">Orange</span>: a different diagnosis. UDH is usual ductal hyperplasia, ADH atypical ductal hyperplasia, IC invasive carcinoma and PB pathological benign. With Virchow2, the top match is correct and comes from the query's own patient for 28.9% of BRACS queries, as it does here.</p>
+
+<section aria-labelledby="summary">
+  <div class="col">
+    <h2 class="sec" id="summary">Summary</h2>
+    <p>Pathology foundation models increasingly serve as the representation layer for retrieving whole slide images: given a query slide, a system searches an archive for similar prior cases. What their embeddings lead such a system to match is little understood.</p>
+    <p>We analyze retrieval built on seven foundation models, on breast and prostate cohorts, and find similarity dominated by <em>provenance</em>: the slide, patient and hospital the tissue came from. With only the query slide left out of the gallery, a protocol still widely used, the top-ranked slide comes from the query's own patient for 53&ndash;65% of breast queries, often with a different diagnosis. Excluding the patient or hospital removes much of the reported score, and what remains fails hardest on the borderline lesions where a second opinion would matter most.</p>
+    <p>The missing signal is present in the embeddings, but it is not reachable without labels. Without any supervision, the embeddings also arrange diagnoses along the clinical severity axis, clearly in breast and, depending on the encoder, in prostate. We therefore introduce severity-aware retrieval evaluation, which scores each retrieved case by how far its severity is from the query's.</p>
+  </div>
+</section>
+
+<section aria-labelledby="design">
+  <div class="col">
+    <h2 class="sec" id="design">Study design</h2>
+    <p>Slides are cut into tiles and encoded by a frozen foundation model. The tile features become one slide representation by averaging, by a Yottixel mosaic of binary barcodes, or by a learned slide encoder. Every system is then run under three leave-one-out protocols that differ only in what is removed from the gallery: the query slide, every slide of the query's patient, or every slide of the query's center. The score lost between protocols is the <em>provenance inflation</em> of the looser one.</p>
+  </div>
+
+  <figure class="fig">
+    <a href="assets/pipeline.webp"><img src="assets/pipeline.webp" width="2000" height="307" loading="lazy"
+         alt="Diagram of the pipeline in four steps. Tissue is cut into tiles at 20x. A frozen tile encoder turns each tile into a feature vector. The tile features are aggregated into a slide representation by mean-pooling, a Yottixel mosaic, or a slide encoder. Retrieval then runs under leave-one-slide-out, leave-one-patient-out and leave-one-center-out, which exclude progressively more of the gallery."></a>
+    <figcaption><span class="zoom-hint">Tap the figure to open it full size. </span><b>Pipeline.</b> The same tiles and features feed every system. Only the aggregation step and the part of the gallery that is excluded change.</figcaption>
+  </figure>
+
+  <table class="dims setup">
+    <caption class="visually-hidden">Systems and cohorts in the study</caption>
+    <tbody>
+      <tr><th scope="row">Tile encoders</th>
+        <td>UNI2-h, Virchow2, H-optimus-1 and Prov-GigaPath (vision only), and CONCH v1.5 (vision-language), each pretrained on a different institution's archive.</td></tr>
+      <tr><th scope="row">Slide encoders</th>
+        <td>TITAN, which reads CONCH v1.5 tiles, and the Prov-GigaPath slide encoder, which reads Prov-GigaPath tiles. Each is compared with the plain average of its own tiles.</td></tr>
+      <tr><th scope="row">Controls</th>
+        <td>ColorHist, a color histogram that encodes stain and brightness but no morphology, and DenseNet-121 trained on ImageNet, which has never seen histology.</td></tr>
+      <tr><th scope="row">BRACS</th>
+        <td>Breast. 547 slides from 189 patients, and 4,539 annotated regions, in seven categories from normal tissue to invasive carcinoma. Most patients have more than one diagnosis.</td></tr>
+      <tr><th scope="row">PANDA</th>
+        <td>Prostate. 2,122 biopsies from two centers with different scanners, graded on the six-level ISUP scale. It has no patient identifiers, so the slide and the center are its provenance units.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section aria-labelledby="findings">
+  <div class="col">
+    <h2 class="sec" id="findings">What we found</h2>
+    <p>Each part of the study asks one question about a match.</p>
+  </div>
+
+  <table class="dims">
+    <thead>
+      <tr><th scope="col">Topic</th><th scope="col">Question</th><th scope="col">What we found</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Similarity</th><td class="q">What does a match share with its query?</td>
+        <td>Moving from the same slide to a different patient shifts distance about twice as far as changing the diagnosis does, for every encoder. The stain-only control shows an even larger imbalance, so the encoders are not just reading color.</td></tr>
+      <tr><th scope="row">Retrieval</th><td class="q">What does a deployed system return?</td>
+        <td>With only the query slide left out, the top result comes from the query's own patient for 53&ndash;65% of BRACS queries (chance is 0.7%) and from its own center for 99.4&ndash;100% of PANDA queries. An ImageNet network does the same for 47.5% of queries, so the effect does not come from pathology pretraining.</td></tr>
+      <tr><th scope="row">Protocol</th><td class="q">What is the reported score worth once provenance is excluded?</td>
+        <td>Leaving the patient out costs 6&ndash;11 points of top-1 accuracy on BRACS. On PANDA, removing the center costs 0.12&ndash;0.16 accuracy beyond the 0.04&ndash;0.05 lost to a smaller gallery, and about half of the systems do no better than always answering the most common grade.</td></tr>
+      <tr><th scope="row">Failure</th><td class="q">Which diagnoses does retrieval lose?</td>
+        <td>The two ends of the severity spectrum are recovered at about six times their prevalence; usual and atypical ductal hyperplasia at a little above twice. Retrieval is weakest on the borderline lesions where pathologists agree least.</td></tr>
+      <tr><th scope="row">Recoverability</th><td class="q">Is the diagnostic signal gone, or only missed?</td>
+        <td>It is still there. A linear probe on the same frozen embeddings reaches 0.73&ndash;0.78 macro-F1 on the boundaries retrieval loses, and a supervised Fisher metric recovers about a third of the gap. No label-free reading we tested recovers it.</td></tr>
+      <tr><th scope="row">Severity</th><td class="q">Do the embeddings order diagnoses by severity?</td>
+        <td>Yes, without supervision. On BRACS regions, similarity falls as the severity gap grows (&rho; between &minus;0.81 and &minus;0.94), and the order survives slide-level pooling. In prostate only the two vision-language models pass the permutation test, and color orders the grades backwards.</td></tr>
+      <tr><th scope="row">Slide encoders</th><td class="q">Does learned aggregation remove provenance?</td>
+        <td>No. TITAN returns the query's own patient more often than the average of its tiles (65.4% against 57.2%). Trained with text, it is still the most accurate system once provenance is excluded; the Prov-GigaPath slide encoder is 4 points less accurate than averaging its own tiles.</td></tr>
+    </tbody>
+  </table>
+
+  <figure class="fig">
+    <a href="assets/severity.webp"><img src="assets/severity.webp" width="2000" height="412" loading="lazy"
+         alt="Three class-by-class similarity matrices for Virchow2, with classes ordered by severity: BRACS regions (rho -0.81, p at most 0.001), BRACS slides (rho -0.66, p at most 0.004) and PANDA (balanced rho -0.38, p at most 0.097). In the two BRACS matrices the most similar cells lie along the diagonal."></a>
+    <figcaption><span class="zoom-hint">Tap the figure to open it full size. </span><b>Severity appears as a band along the diagonal.</b> Class-by-class similarity of Virchow2, ordered by severity, so a band means lesions close in severity are close in the embedding space. Only pairs from different patients or centers are used, so provenance cannot produce the band.</figcaption>
+  </figure>
+</section>
+
+<section aria-labelledby="measures">
+  <div class="col">
+    <h2 class="sec" id="measures">Severity-aware evaluation</h2>
+    <p>A flat top-1 metric treats every wrong label as equally wrong: an adjacent lesion and one across the benign-to-malignant boundary score the same. Clinically they are not the same error. We use the severity order to score retrieval with two graded measures.</p>
+
+    <h3>MAE@1</h3>
+    <p>The mean number of severity grades between a query and its top result. A near miss costs less than a distant one, and 0 means every top result has the query's grade.</p>
+
+    <h3>nDCG@5</h3>
+    <p>The top five results are scored by graded relevance, with more weight on higher ranks, and normalized by the best ranking available in the query's own gallery.</p>
+    <p class="formula"><var>relevance</var> = 1 &minus; |&Delta;<var>s</var>| / <var>s</var><sub>max</sub></p>
+    <p>Here &Delta;<var>s</var> is the severity gap between the query and a result, and <var>s</var><sub>max</sub> is the largest gap the cohort's grading allows. Both measures are compared with two baselines that never look at the image: always answering the median grade, and random retrieval.</p>
+  </div>
+</section>
+
+<section aria-labelledby="results">
+  <div class="col">
+    <h2 class="sec" id="results">Results</h2>
+    <p>The main numbers at slide scale. The paper gives the intervals, the Yottixel arm and every control.</p>
+  </div>
+
+  <div class="table-wrap">
+    <table class="results">
+      <caption>Provenance on BRACS slides</caption>
+      <thead>
+        <tr><th scope="col">System</th><th scope="col">Top match from<br>own patient (%)</th><th scope="col">Accuracy,<br>slide left out</th><th scope="col">Accuracy,<br>patient left out</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">UNI2-h</th><td>58.7</td><td>.426</td><td>.347</td></tr>
+        <tr><th scope="row">Virchow2</th><td>52.5</td><td>.444</td><td>.340</td></tr>
+        <tr><th scope="row">H-optimus-1</th><td>60.7</td><td>.446</td><td>.360</td></tr>
+        <tr><th scope="row">Prov-GigaPath</th><td>58.1</td><td>.450</td><td>.371</td></tr>
+        <tr><th scope="row">CONCH v1.5</th><td>57.2</td><td>.464</td><td>.378</td></tr>
+      </tbody>
+      <tbody>
+        <tr><th scope="row">TITAN</th><td>65.4</td><td class="best">.512</td><td class="best">.452</td></tr>
+        <tr><th scope="row">GigaPath-slide</th><td>58.5</td><td>.442</td><td>.331</td></tr>
+      </tbody>
+      <tbody class="ctrl">
+        <tr><th scope="row">DenseNet-121 (ImageNet)</th><td>47.5</td><td>.393</td><td>.305</td></tr>
+        <tr><th scope="row">ColorHist (stain only)</th><td>19.6</td><td>.289</td><td>.238</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap">
+    <table class="results">
+      <caption>Severity order and severity-aware retrieval</caption>
+      <thead>
+        <tr><th scope="col">System</th><th scope="col">&rho;, BRACS</th><th scope="col">&rho;, PANDA (<i>p</i>)</th><th scope="col">MAE@1,<br>BRACS</th><th scope="col">MAE@1,<br>PANDA</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">UNI2-h</th><td>&minus;.47</td><td>&minus;.08 <span class="p">(.389)</span></td><td>1.21</td><td>1.48</td></tr>
+        <tr><th scope="row">Virchow2</th><td>&minus;.66</td><td>&minus;.38 <span class="p">(.097)</span></td><td>1.22</td><td>1.42</td></tr>
+        <tr><th scope="row">H-optimus-1</th><td>&minus;.56</td><td>&minus;.44 <span class="p">(.089)</span></td><td>1.24</td><td>1.29</td></tr>
+        <tr><th scope="row">Prov-GigaPath</th><td>&minus;.54</td><td>&minus;.25 <span class="p">(.197)</span></td><td>1.17</td><td>1.41</td></tr>
+        <tr><th scope="row">CONCH v1.5</th><td>&minus;.42</td><td>&minus;.61 <span class="p">(.019)</span></td><td>1.10</td><td>1.26</td></tr>
+      </tbody>
+      <tbody>
+        <tr><th scope="row">TITAN</th><td class="best">&minus;.82</td><td class="best">&minus;.64 <span class="p">(.011)</span></td><td class="best">0.72</td><td class="best">1.13</td></tr>
+        <tr><th scope="row">GigaPath-slide</th><td>&minus;.56</td><td>&minus;.22 <span class="p">(.214)</span></td><td>1.27</td><td>1.42</td></tr>
+      </tbody>
+      <tbody class="ctrl">
+        <tr><th scope="row">DenseNet-121 (ImageNet)</th><td>&ndash;</td><td>&ndash;</td><td>1.32</td><td>1.84</td></tr>
+        <tr><th scope="row">ColorHist (stain only)</th><td>&minus;.12</td><td>+.46 <span class="p">(.978)</span></td><td>1.68</td><td>2.31</td></tr>
+      </tbody>
+      <tbody class="ctrl">
+        <tr><th scope="row">Median grade, no image</th><td></td><td></td><td>1.60</td><td>1.45</td></tr>
+        <tr><th scope="row">Random retrieval</th><td></td><td></td><td>1.96</td><td>1.91</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note col">Top match from own patient: share of queries whose top result comes from the query's own patient with only the query slide left out; chance is 0.7%. Accuracy is seven-class top-1, where always answering the majority class gives .269. &rho; is the Spearman correlation between severity gap and class similarity, so more negative is a clearer order; the PANDA value is direction-balanced and shown with its exact permutation <i>p</i>. MAE@1 is measured with the patient (BRACS) or the center (PANDA) left out; lower is better.</p>
+</section>
+
+<section aria-labelledby="recommendations">
+  <div class="col">
+    <h2 class="sec" id="recommendations">Recommendations</h2>
+    <p>Neither change needs a new encoder.</p>
+
+    <h3>Exclude the query's provenance</h3>
+    <p>State which unit is held out, and report leave-one-patient-out next to leave-one-slide-out, at the coarsest provenance unit the dataset supports. The difference is provenance inflation: a property of the evaluation, not of the model. Where no patient identifiers exist, as in PANDA, the numbers should be read as upper bounds.</p>
+
+    <h3>Use the severity order</h3>
+    <p>The ordering a graded metric needs is already in the embeddings, without supervision. Rank candidates by it, and score how far a wrong answer is from the right one. A severity-aware score separates systems that flat accuracy cannot.</p>
+  </div>
+</section>
+
+<section aria-labelledby="limitations">
+  <div class="col">
+    <h2 class="sec" id="limitations">Limitations</h2>
+    <ul class="plain">
+      <li>Both cohorts are public and come from few centers.</li>
+      <li>PANDA has no patient identifiers, so the provenance component there can only be bounded by analogy with BRACS.</li>
+      <li>We cannot tell whether the patient signal comes from shared biology or from shared processing, since a patient's slides are usually cut and stained together.</li>
+      <li>The recoverability analyses are at region scale on BRACS only. They show that a linear readout can reach the diagnostic signal, not how to reach it without labels.</li>
+      <li>The severity-aware metrics weight over-calling and under-calling equally, where a clinical weighting might not.</li>
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="citation">
+  <div class="col">
+    <h2 class="sec" id="citation">Citation</h2>
+    <div class="cite">
+      <button class="copy" type="button" data-target="bibtex">Copy</button>
+      <!-- EDIT: add the page numbers once the proceedings volume is online. -->
+<pre id="bibtex">@inproceedings{onder2026anatomy,
+  title     = {The Anatomy of a Match: What Foundation Model Whole Slide
+               Retrieval Actually Compares},
+  author    = {{\"O}nder, Sude and Aksoy, Selim},
+  booktitle = {Machine Learning for Health (ML4H)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {346},
+  publisher = {PMLR},
+  year      = {2026}
+}</pre>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p class="col">Slide thumbnails come from BRACS (Brancati et al., 2022) and are shown for research purposes under its licence. The prostate cohort is a two-center subset of PANDA (Bulten et al., 2022).</p>
+</footer>
+
+</div>
+
+<script>
+document.querySelectorAll('.copy').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var text = document.getElementById(btn.dataset.target).textContent;
+    var done = function () {
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = 'Copy'; }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
+    } else { fallback(text); done(); }
+  });
+});
+function fallback(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+}
+</script>
+</body>
+</html>
