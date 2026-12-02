@@ -41,6 +41,15 @@
   /* same diagnosis / different diagnosis: the color-blind-safe pair of the paper's figures */
   --same: #0072b2;
   --diff: #c15400;
+  /* pastel palette, shared with the poster */
+  --navy: #16365c;
+  --blue: #1f5a9a;
+  --sky: #d3e4f4;
+  --sky-deep: #a9c8e6;
+  --sky-light: #f1f6fb;
+  --rose: #f7d4d4;
+  --rose-light: #fdf3f3;
+  --maroon: #8a1f2b;
   --serif: "Source Serif 4", Georgia, serif;
   --sans: "Source Sans 3", system-ui, sans-serif;
   --text: 44rem;
@@ -187,6 +196,67 @@ table.results { font-family: var(--sans); font-size: 1rem; font-variant-numeric:
 
 footer { margin-top: 3rem; padding: 1.5rem 0 3.5rem; border-top: 1px solid var(--rule); font-family: var(--sans); font-size: 0.93rem; color: var(--muted); }
 
+
+/* ---------- Color and icons ---------- */
+.paper-head { background: var(--sky); border-bottom: 0.3rem solid var(--sky-deep); padding: 2.6rem 0 2.4rem; }
+.paper-head h1 { color: var(--navy); }
+.badge {
+  display: inline-block; margin: 0 0 1.1rem; padding: 0.22rem 0.9rem;
+  border-radius: 999px; background: #fff; color: var(--navy);
+  font: 600 0.92rem var(--sans); letter-spacing: 0.04em;
+}
+.authors { color: var(--navy); font-weight: 600; }
+.authors .ico { display: inline-block; vertical-align: -0.12em; margin-left: 0.3em; color: #0a66c2; }
+.authors .ico svg { width: 1em; height: 1em; fill: currentColor; display: block; }
+.affil { display: flex; align-items: center; justify-content: center; gap: 0.7rem; margin-top: 0.8rem; color: var(--navy); }
+.affil img { width: 3.4rem; height: 3.4rem; flex: none; }
+.links { gap: 0.6rem 0.7rem; margin-top: 1.5rem; }
+.links a {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.5rem 1.05rem; border-radius: 999px;
+  background: var(--navy); color: #fff; text-decoration: none;
+}
+.links a:hover { background: var(--blue); }
+.links svg { width: 1.05em; height: 1.05em; fill: currentColor; flex: none; }
+
+.keyfinding { display: grid; grid-template-columns: auto minmax(0, 1fr); margin: 1.6rem 0 0; }
+.keyfinding .lbl { display: flex; align-items: center; padding: 0 1.3rem; background: var(--rose); color: var(--maroon); font: 600 1.15rem var(--sans); white-space: nowrap; }
+.keyfinding p { margin: 0; padding: 1rem 1.3rem; background: var(--sky-light); font-size: 1.12rem; line-height: 1.5; }
+.keyfinding b { color: var(--blue); font-weight: 700; }
+
+.examples { margin-top: 1.6rem; border-color: var(--navy); }
+.example h2 { color: var(--navy); }
+
+section h2.sec { color: var(--navy); }
+section h2.sec::after { content: ""; display: block; width: 3.2rem; height: 0.28rem; margin-top: 0.5rem; background: var(--sky-deep); }
+h3 { color: var(--navy); }
+
+.dims { border-color: var(--navy); }
+.dims thead th { background: var(--sky); color: var(--navy); border-bottom: 0; padding-left: 0.8rem; }
+.dims tbody th { color: var(--navy); padding-left: 0.8rem; }
+.dims.setup tbody th { background: var(--sky-light); }
+
+.table-wrap { border-color: var(--navy); }
+.results caption { background: var(--sky); color: var(--navy); padding: 0.6rem 0.8rem; border-bottom: 0; }
+.results thead th:first-child, .results th[scope="row"] { padding-left: 0.8rem; }
+.results td:last-child, .results th:last-child { padding-right: 0.8rem; }
+.results .best { color: var(--blue); }
+
+.recs { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-top: 1.2rem; }
+.rec { padding: 1.1rem 1.3rem 0.4rem; background: var(--sky-light); border-top: 0.3rem solid var(--sky-deep); }
+.rec.rose { background: var(--rose-light); border-top-color: var(--rose); }
+.rec h3 { margin-top: 0; }
+.rec.rose h3 { color: var(--maroon); }
+.rec p { font-size: 1.02rem; line-height: 1.55; }
+
+.poster { display: block; max-width: 24rem; margin: 1.4rem auto 0; border: 1px solid var(--rule); }
+.poster img { width: 100%; }
+
+.cite pre { background: var(--sky-light); border-color: var(--sky-deep); }
+.copy { border-color: var(--navy); color: var(--navy); }
+.copy:hover { background: var(--navy); }
+footer { border-top: 0.3rem solid var(--sky); }
+
 /* ---------- Small screens ---------- */
 @media (max-width: 800px) {
   body { font-size: 1.0625rem; }
@@ -202,31 +272,44 @@ footer { margin-top: 3rem; padding: 1.5rem 0 3.5rem; border-top: 1px solid var(-
   table.results { font-size: 0.9rem; }
   .results th, .results td { padding-left: 0.4rem; padding-right: 0.4rem; }
   .zoom-hint { display: inline; }
+  .keyfinding { grid-template-columns: minmax(0, 1fr); }
+  .keyfinding .lbl { padding: 0.5rem 1.3rem; }
+  .recs { grid-template-columns: minmax(0, 1fr); }
+  .affil { flex-direction: column; gap: 0.4rem; }
 }
 </style>
 </head>
 
 <body>
-<div class="page">
 
 <header class="paper-head">
-  <h1>The Anatomy of a Match
-    <span class="sub">What Foundation Model Whole Slide Retrieval Actually Compares</span></h1>
+  <div class="page">
+    <p class="badge">ML4H 2026</p>
+    <h1>The Anatomy of a Match
+      <span class="sub">What Foundation Model Whole Slide Retrieval Actually Compares</span></h1>
 
-  <!-- EDIT: link each name to a homepage if you want. -->
-  <p class="authors">Sude &Ouml;nder, Selim Aksoy</p>
-  <p class="affil">Department of Computer Engineering, Bilkent University, Ankara, T&uuml;rkiye</p>
-  <p class="venue">Machine Learning for Health (ML4H) 2026</p>
+    <!-- EDIT: link each name to a homepage if you want. -->
+    <p class="authors">Sude &Ouml;nder, Selim Aksoy</p>
+    <p class="affil"><img src="assets/bilkent.png" width="240" height="240" alt="Bilkent University emblem">
+      <span>Department of Computer Engineering, Bilkent University, Ankara, T&uuml;rkiye</span></p>
 
-  <ul class="links">
-    <li><a href="https://openreview.net/pdf?id=WvwJqw1lqC">Paper</a></li>
-    <li><a href="https://github.com/sudeonder/dp-foundation-models">Code</a></li>
-    <li><a href="assets/poster.pdf">Poster</a></li>
-    <li><a href="#citation">BibTeX</a></li>
-  </ul>
+    <ul class="links">
+      <li><a href="https://openreview.net/pdf?id=WvwJqw1lqC"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5L13 3.5zM8 12v1.6h8V12H8zm0 3.4V17h8v-1.6H8z"/></svg>Paper</a></li>
+      <li><a href="https://github.com/sudeonder/dp-foundation-models"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Code</a></li>
+      <li><a href="assets/poster.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-6.2l2.2 4h-2.1l-1.9-3.5L10.1 21H8l2.2-4H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v10h14V5H5zm2 7.5 3-3.5 2.2 2.4L14.5 9l2.5 3.5H7z"/></svg>Poster</a></li>
+      <li><a href="#citation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h7v7c0 2.8-1.9 4.6-5 5v-2c1.6-.3 2.5-1.200 2.700-3H4V6zm9 0h7v7c0 2.800-1.900 4.600-5 5v-2c1.600-.300 2.500-1.200 2.700-3H13V6z"/></svg>BibTeX</a></li>
+    </ul>
+  </div>
 </header>
 
+<div class="page">
+
 <main>
+
+<div class="keyfinding">
+  <span class="lbl">Key finding</span>
+  <p>Retrieval built on pathology foundation models matches the <b>patient and hospital</b> before the <b>diagnosis</b>. Yet a <b>severity order</b> emerges without supervision, and retrieval can use it to rank results and to credit near misses.</p>
+</div>
 
 <div class="examples" role="group" aria-label="Two example queries, each with its top five results under two protocols">
 
@@ -445,12 +528,16 @@ footer { margin-top: 3rem; padding: 1.5rem 0 3.5rem; border-top: 1px solid var(-
   <div class="col">
     <h2 class="sec" id="recommendations">Recommendations</h2>
     <p>Neither change needs a new encoder.</p>
-
-    <h3>Exclude the query's provenance</h3>
-    <p>State which unit is held out, and report leave-one-patient-out next to leave-one-slide-out, at the coarsest provenance unit the dataset supports. The difference is provenance inflation: a property of the evaluation, not of the model. Where no patient identifiers exist, as in PANDA, the numbers should be read as upper bounds.</p>
-
-    <h3>Use the severity order</h3>
-    <p>The ordering a graded metric needs is already in the embeddings, without supervision. Rank candidates by it, and score how far a wrong answer is from the right one. A severity-aware score separates systems that flat accuracy cannot.</p>
+  </div>
+  <div class="recs">
+    <div class="rec">
+      <h3>Exclude the query's provenance</h3>
+      <p>State which unit is held out, and report leave-one-patient-out next to leave-one-slide-out, at the coarsest provenance unit the dataset supports. The difference is provenance inflation: a property of the evaluation, not of the model. Where no patient identifiers exist, as in PANDA, the numbers should be read as upper bounds.</p>
+    </div>
+    <div class="rec rose">
+      <h3>Use the severity order</h3>
+      <p>The ordering a graded metric needs is already in the embeddings, without supervision. Rank candidates by it, and score how far a wrong answer is from the right one. A severity-aware score separates systems that flat accuracy cannot.</p>
+    </div>
   </div>
 </section>
 
@@ -465,6 +552,15 @@ footer { margin-top: 3rem; padding: 1.5rem 0 3.5rem; border-top: 1px solid var(-
       <li>The severity-aware metrics weight over-calling and under-calling equally, where a clinical weighting might not.</li>
     </ul>
   </div>
+</section>
+
+<section aria-labelledby="poster">
+  <div class="col">
+    <h2 class="sec" id="poster">Poster</h2>
+    <p>Presented at ML4H 2026. <a href="assets/poster.pdf">Download the poster (PDF)</a>.</p>
+  </div>
+  <a class="poster" href="assets/poster.pdf"><img src="assets/poster-preview.webp" width="1200" height="1800" loading="lazy"
+     alt="The conference poster: a title banner, the pipeline and example retrievals, three numbered results with charts, and the conclusions."></a>
 </section>
 
 <section aria-labelledby="citation">
