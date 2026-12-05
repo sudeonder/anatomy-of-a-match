@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Anatomy of a Match: What Foundation Model Whole Slide Retrieval Actually Compares</title>
-<meta name="description" content="What do pathology foundation models actually match when they retrieve whole slide images? Usually the same patient, with the diagnosis second. Paper, code and poster for ML4H 2026.">
+<meta name="description" content="A study of what pathology foundation models match when they are used to retrieve whole slide images: usually the same patient, with the diagnosis second. Paper, code and poster for ML4H 2026.">
 
 <!-- Social preview: link previews need absolute URLs. Change both if the page moves. -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sudeonder.github.io/anatomy-of-a-match/">
 <meta property="og:title" content="The Anatomy of a Match">
-<meta property="og:description" content="Slide retrieval with pathology foundation models usually returns the same patient first and the diagnosis second. ML4H 2026.">
+<meta property="og:description" content="Whole slide retrieval with pathology foundation models usually returns the same patient first and the diagnosis second. ML4H 2026.">
 <meta property="og:image" content="https://sudeonder.github.io/anatomy-of-a-match/assets/social-preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
 
@@ -323,7 +323,7 @@ section h3 { margin-top: 1.9rem; }
 
 <div class="keyfinding">
   <span class="lbl">Key finding</span>
-  <p>Search a slide archive with a pathology foundation model and the top hit is usually another slide from the <b>same patient</b>. Diagnosis comes second. The same embeddings do order diagnoses by <b>severity</b> without any supervision, and retrieval can use that to rank results and to give credit for near misses.</p>
+  <p>When a slide archive is searched with a pathology foundation model, the top match is usually another slide from the <b>same patient</b>, and diagnosis comes second. The same embeddings nevertheless order diagnoses by <b>severity</b> without supervision, and retrieval can use this order to rank results and to credit near misses.</p>
 </div>
 
 <div class="examples" role="group" aria-label="Two example queries, each with its top five results under two protocols">
@@ -336,7 +336,7 @@ section h3 { margin-top: 1.9rem; }
         <img src="assets/thumbs/BRACS_1773.webp" width="320" height="320" alt="Thumbnail of the query slide, flat epithelial atypia.">
         <figcaption>Query slide</figcaption>
       </figure>
-      <p class="says">If we only remove the query slide, the top match has the right diagnosis. It also comes from the same patient, and so do four of the top five. Once we remove that patient's slides, none of the top five is flat epithelial atypia.</p>
+      <p class="says">When only the query slide is removed, the top match has the correct diagnosis. It also comes from the same patient, as do four of the top five results. When that patient's slides are removed, none of the top five is flat epithelial atypia.</p>
     </div>
     <div>
       <p class="rowlbl">Top 5, query slide left out</p>
@@ -366,7 +366,7 @@ section h3 { margin-top: 1.9rem; }
         <img src="assets/thumbs/BRACS_1367.webp" width="320" height="320" alt="Thumbnail of the query slide, ductal carcinoma in situ.">
         <figcaption>Query slide</figcaption>
       </figure>
-      <p class="says">Same story here. The top match is correct, and it is from the query's own patient. Without that patient the top match is an invasive carcinoma, and the right diagnosis only shows up at rank 4.</p>
+      <p class="says">The pattern repeats. The top match is correct and comes from the query's own patient. Without that patient, the top match is an invasive carcinoma, and the correct diagnosis first appears at rank 4.</p>
     </div>
     <div>
       <p class="rowlbl">Top 5, query slide left out</p>
@@ -389,43 +389,43 @@ section h3 { margin-top: 1.9rem; }
   </article>
 
 </div>
-<p class="examples-note col">These are the two queries from Figure 1 of the paper, with results ranked from left to right. A <span class="key-same">blue</span> outline means the result has the same diagnosis as the query, and <span class="key-diff">orange</span> means it does not. UDH is usual ductal hyperplasia, ADH is atypical ductal hyperplasia, IC is invasive carcinoma and PB is pathological benign. These are not rare cases. With Virchow2, 28.9% of BRACS queries get a correct top match that comes from their own patient.</p>
+<p class="examples-note col">The two queries are those of Figure 1 in the paper, with results ranked from left to right. A <span class="key-same">blue</span> outline marks a result with the same diagnosis as the query, and an <span class="key-diff">orange</span> outline marks a different diagnosis. UDH denotes usual ductal hyperplasia, ADH atypical ductal hyperplasia, IC invasive carcinoma, and PB pathological benign. Such cases are not rare. With Virchow2, 28.9% of BRACS queries receive a correct top match that comes from their own patient.</p>
 
 <section aria-labelledby="summary">
   <div class="col">
     <h2 class="sec" id="summary">Summary</h2>
-    <p>Pathology foundation models are now the usual starting point for whole slide image retrieval. You give the system a slide, and it looks through an archive for similar past cases. We wanted to know what &ldquo;similar&rdquo; means to these models in practice.</p>
-    <p>We tested seven foundation models on a breast cohort and a prostate cohort. In both, similarity mostly follows <em>provenance</em>, meaning the slide, patient and hospital the tissue came from. A common way to evaluate retrieval is to leave only the query slide out of the archive. Under that setup, the top-ranked slide comes from the query's own patient for 53&ndash;65% of breast queries, and it often has a different diagnosis. When we also remove the patient or the hospital, a large part of the reported accuracy goes away. What is left does worst on borderline lesions, which is where a second opinion would help most.</p>
-    <p>The diagnostic information has not disappeared from the embeddings. A simple classifier trained with labels can still find it, but nearest-neighbor search without labels cannot. We also found that the embeddings place diagnoses in order of severity without any supervision. This is clear in breast, and in prostate it depends on the model. Based on this, we propose scoring retrieval by how far the severity of each result is from the severity of the query.</p>
+    <p>Pathology foundation models are increasingly used as the representation for whole slide image retrieval, in which a system searches an archive for prior cases that resemble a query slide. It is not well understood what these models treat as similar.</p>
+    <p>We study retrieval built on seven foundation models, on a breast cohort and a prostate cohort. In both cohorts, similarity is dominated by <em>provenance</em>, that is, the slide, patient and hospital from which the tissue came. Retrieval is commonly evaluated by leaving only the query slide out of the archive. Under this protocol, the top-ranked slide comes from the query's own patient for 53&ndash;65% of breast queries, and it often has a different diagnosis. Excluding the patient or the hospital removes a large part of the reported accuracy. The accuracy that remains is lowest on borderline lesions, where a second opinion would be most valuable.</p>
+    <p>The diagnostic information is still present in the embeddings. A linear classifier trained with labels recovers it, whereas nearest-neighbor search without labels does not. The embeddings also order diagnoses by clinical severity without any supervision. This order is clear in breast and depends on the encoder in prostate. We therefore propose severity-aware retrieval evaluation, which scores each retrieved case by the distance between its severity and that of the query.</p>
   </div>
 </section>
 
 <section aria-labelledby="design">
   <div class="col">
     <h2 class="sec" id="design">Study design</h2>
-    <p>Each slide is cut into tiles, and a frozen foundation model turns every tile into a feature vector. We then build one representation per slide in three ways: by averaging the tile features, with a Yottixel mosaic of binary barcodes, or with a learned slide encoder.</p>
-    <p>We run every system under three leave-one-out protocols. The only thing that changes between them is what we remove from the archive, which is the query slide, all slides from the query's patient, or all slides from the query's center. We call the accuracy lost when moving to a stricter protocol <em>provenance inflation</em>.</p>
+    <p>Each slide is divided into tiles, and a frozen foundation model encodes every tile as a feature vector. A single representation per slide is then obtained in one of three ways: by averaging the tile features, by a Yottixel mosaic of binary barcodes, or by a learned slide encoder.</p>
+    <p>Every system is evaluated under three leave-one-out protocols, which differ only in what is removed from the archive: the query slide, all slides of the query's patient, or all slides of the query's center. We refer to the accuracy lost under a stricter protocol as <em>provenance inflation</em>.</p>
   </div>
 
   <figure class="fig">
     <a href="assets/pipeline.webp"><img src="assets/pipeline.webp" width="2000" height="307" loading="lazy"
          alt="Diagram of the pipeline in four steps. Tissue is cut into tiles at 20x. A frozen tile encoder turns each tile into a feature vector. The tile features are aggregated into a slide representation by mean-pooling, a Yottixel mosaic, or a slide encoder. Retrieval then runs under leave-one-slide-out, leave-one-patient-out and leave-one-center-out, which exclude progressively more of the gallery."></a>
-    <figcaption><span class="zoom-hint">Tap the figure to open it full size. </span><b>Pipeline.</b> Every system uses the same tiles and the same features. What changes is how the tiles are combined and how much of the archive is hidden from the query.</figcaption>
+    <figcaption><span class="zoom-hint">Tap the figure to open it full size. </span><b>Pipeline.</b> All systems use the same tiles and the same features. They differ in how the tiles are aggregated and in how much of the archive is excluded for each query.</figcaption>
   </figure>
 
   <table class="dims setup">
     <caption class="visually-hidden">Systems and cohorts in the study</caption>
     <tbody>
       <tr><th scope="row">Tile encoders</th>
-        <td>UNI2-h, Virchow2, H-optimus-1 and Prov-GigaPath are vision-only models. CONCH v1.5 is a vision-language model. Each was pretrained on a different institution's archive.</td></tr>
+        <td>UNI2-h, Virchow2, H-optimus-1 and Prov-GigaPath are vision-only models, and CONCH v1.5 is a vision-language model. Each was pretrained on the archive of a different institution.</td></tr>
       <tr><th scope="row">Slide encoders</th>
-        <td>TITAN works on CONCH v1.5 tiles, and the Prov-GigaPath slide encoder works on Prov-GigaPath tiles. We compare each one with a plain average of the same tiles.</td></tr>
+        <td>TITAN operates on CONCH v1.5 tiles, and the Prov-GigaPath slide encoder operates on Prov-GigaPath tiles. Each is compared with the average of the same tiles.</td></tr>
       <tr><th scope="row">Controls</th>
-        <td>ColorHist is a color histogram, so it captures stain and brightness but nothing about tissue structure. DenseNet-121 was trained on ImageNet and has never seen histology.</td></tr>
+        <td>ColorHist is a color histogram that captures stain and brightness but no morphology. DenseNet-121 was trained on ImageNet and has not been exposed to histology.</td></tr>
       <tr><th scope="row">BRACS</th>
-        <td>Breast tissue. 547 slides from 189 patients and 4,539 annotated regions, in seven categories that run from normal tissue to invasive carcinoma. Most patients have more than one diagnosis.</td></tr>
+        <td>Breast tissue: 547 slides from 189 patients and 4,539 annotated regions, in seven categories ranging from normal tissue to invasive carcinoma. Most patients have more than one diagnosis.</td></tr>
       <tr><th scope="row">PANDA</th>
-        <td>Prostate biopsies. 2,122 slides from two centers that use different scanners, graded on the six-level ISUP scale. There are no patient identifiers, so we can only separate by slide and by center.</td></tr>
+        <td>Prostate biopsies: 2,122 slides from two centers with different scanners, graded on the six-level ISUP scale. Patient identifiers are not available, so provenance can be controlled only at the level of the slide and the center.</td></tr>
     </tbody>
   </table>
 </section>
@@ -433,7 +433,7 @@ section h3 { margin-top: 1.9rem; }
 <section aria-labelledby="findings">
   <div class="col">
     <h2 class="sec" id="findings">What we found</h2>
-    <p>We organized the study around seven questions.</p>
+    <p>The study addresses seven questions.</p>
   </div>
 
   <table class="dims">
@@ -442,61 +442,61 @@ section h3 { margin-top: 1.9rem; }
     </thead>
     <tbody>
       <tr><th scope="row">Similarity</th><td class="q">What does a match share with its query?</td>
-        <td>For every encoder, switching to a different patient moves two tissue regions about twice as far apart as switching to a different diagnosis. The color-only control shows an even bigger gap, so the encoders are doing more than reading stain color.</td></tr>
+        <td>For every encoder, a change of patient moves two tissue regions approximately twice as far apart as a change of diagnosis. The stain-only control shows a larger imbalance still, which indicates that the encoders capture more than stain color.</td></tr>
       <tr><th scope="row">Retrieval</th><td class="q">What does a deployed system return?</td>
-        <td>When only the query slide is left out, the top result comes from the query's own patient for 53&ndash;65% of BRACS queries. By chance it would be 0.7%. On PANDA, the top result comes from the query's own center for 99.4&ndash;100% of queries. A network trained on ImageNet does the same for 47.5% of BRACS queries, so pathology pretraining is not the cause.</td></tr>
-      <tr><th scope="row">Protocol</th><td class="q">How much of the reported score survives?</td>
-        <td>Leaving the patient out costs 6&ndash;11 points of top-1 accuracy on BRACS. On PANDA, removing the center costs 0.12&ndash;0.16 accuracy, on top of the 0.04&ndash;0.05 that comes from the archive simply getting smaller. After that, about half of the systems are no better than always guessing the most common grade.</td></tr>
+        <td>When only the query slide is left out, the top result comes from the query's own patient for 53&ndash;65% of BRACS queries, against 0.7% expected by chance, and from the query's own center for 99.4&ndash;100% of PANDA queries. A network trained on ImageNet shows the same behavior for 47.5% of BRACS queries, so the effect does not originate in pathology pretraining.</td></tr>
+      <tr><th scope="row">Protocol</th><td class="q">How much of the reported score remains?</td>
+        <td>Excluding the patient reduces top-1 accuracy on BRACS by 6&ndash;11 points. On PANDA, excluding the center reduces accuracy by 0.12&ndash;0.16, in addition to the 0.04&ndash;0.05 attributable to the smaller archive. About half of the systems then perform no better than always predicting the most common grade.</td></tr>
       <tr><th scope="row">Failure</th><td class="q">Which diagnoses does retrieval miss?</td>
-        <td>Retrieval finds the two ends of the severity scale at about six times their share of the archive. For usual and atypical ductal hyperplasia it manages a little over twice. Atypia is also the category pathologists disagree on most.</td></tr>
-      <tr><th scope="row">Recoverability</th><td class="q">Is the diagnostic signal gone, or just missed?</td>
-        <td>It is just missed. A linear classifier trained on the same frozen embeddings reaches 0.73&ndash;0.78 macro-F1 on the boundaries where retrieval fails. A supervised Fisher metric closes about a third of the gap. Nothing we tried without labels closes it.</td></tr>
+        <td>The two ends of the severity scale are retrieved at approximately six times their prevalence in the archive, whereas usual and atypical ductal hyperplasia are retrieved at slightly more than twice their prevalence. Atypia is also the category on which pathologists agree least.</td></tr>
+      <tr><th scope="row">Recoverability</th><td class="q">Is the diagnostic signal absent, or only missed?</td>
+        <td>It is only missed. A linear classifier trained on the same frozen embeddings reaches 0.73&ndash;0.78 macro-F1 on the boundaries where retrieval fails, and a supervised Fisher metric closes approximately one third of the gap. None of the label-free approaches we tested closes it.</td></tr>
       <tr><th scope="row">Severity</th><td class="q">Do the embeddings order diagnoses by severity?</td>
-        <td>Yes, and nobody trained them to. On BRACS regions, two diagnoses look less alike the further apart they are in severity (&rho; between &minus;0.81 and &minus;0.94). The order is still there after pooling to slide level. In prostate, only the two vision-language models pass the permutation test, and color orders the grades the wrong way round.</td></tr>
-      <tr><th scope="row">Slide encoders</th><td class="q">Does a learned slide encoder fix this?</td>
-        <td>No. TITAN returns the query's own patient more often than a plain average of its tiles does (65.4% against 57.2%). TITAN was trained with text, and it is the most accurate system once provenance is excluded. The Prov-GigaPath slide encoder is 4 points less accurate than averaging its own tiles.</td></tr>
+        <td>Yes, without supervision. On BRACS regions, the similarity between two diagnoses decreases as their severity gap increases (&rho; between &minus;0.81 and &minus;0.94), and the order persists after slide-level pooling. In prostate, only the two vision-language models pass the permutation test, and color orders the grades in the reverse direction.</td></tr>
+      <tr><th scope="row">Slide encoders</th><td class="q">Does a learned slide encoder remove the effect?</td>
+        <td>No. TITAN returns the query's own patient more often than the average of its tiles (65.4% against 57.2%). TITAN, which is trained with text, is nevertheless the most accurate system once provenance is excluded, whereas the Prov-GigaPath slide encoder is 4 points less accurate than the average of its own tiles.</td></tr>
     </tbody>
   </table>
 
   <figure class="fig mid">
     <a href="assets/severity-matrices.webp"><img src="assets/severity-matrices.webp" width="2000" height="824" loading="lazy"
          alt="Three class-by-class similarity matrices for Virchow2, with classes ordered by severity: BRACS regions (rho -0.81, p at most 0.001), BRACS slides (rho -0.66, p at most 0.004) and PANDA (rho -0.38, p at most 0.097). In the two BRACS matrices the most similar cells lie along the diagonal."></a>
-    <figcaption><span class="zoom-hint">Tap the figure to open it full size. </span><b>Severity shows up as a band along the diagonal.</b> Each matrix shows how similar Virchow2 finds every pair of classes, with the classes sorted by severity. A band along the diagonal means that lesions of similar severity sit close together in the embedding space. We only compare tissue from different patients or centers, so the band cannot come from provenance.</figcaption>
+    <figcaption><span class="zoom-hint">Tap the figure to open it full size. </span><b>Severity appears as a band along the diagonal.</b> Each matrix shows the similarity that Virchow2 assigns to every pair of classes, with the classes ordered by severity. A band along the diagonal indicates that lesions of similar severity lie close together in the embedding space. Only pairs from different patients or centers are compared, so provenance cannot produce the band.</figcaption>
   </figure>
 </section>
 
 <section aria-labelledby="measures">
   <div class="col">
     <h2 class="sec" id="measures">Severity-aware evaluation</h2>
-    <p>Top-1 accuracy counts every wrong answer the same. Returning a neighboring lesion and returning something across the benign&ndash;malignant line both score zero, although a pathologist would not see them as the same mistake. We score retrieval with two measures that take severity into account.</p>
+    <p>Top-1 accuracy treats all errors as equal. Retrieving an adjacent lesion and retrieving one across the benign&ndash;malignant boundary count as errors of the same size, although they are not equivalent clinically. We therefore evaluate retrieval with two measures that account for severity.</p>
 
     <h3>MAE@1</h3>
-    <p>The average number of severity grades between a query and its top result. Near misses cost less than distant ones. A score of 0 would mean every top result has the same grade as its query.</p>
+    <p>The mean number of severity grades between a query and its top result. A near miss is penalized less than a distant one, and a value of 0 means that every top result has the grade of its query.</p>
 
     <h3>nDCG@5</h3>
-    <p>This one looks at the top five results. Each result gets credit for how close its severity is to the query's, results near the top of the list count more, and the total is normalized by the best ranking the query's archive allows.</p>
+    <p>This measure considers the top five results. Each result is credited according to how close its severity is to that of the query, higher ranks receive more weight, and the total is normalized by the best ranking available in the query's archive.</p>
     <p class="formula"><var>relevance</var> = 1 &minus; |&Delta;<var>s</var>| / <var>s</var><sub>max</sub></p>
-    <p>&Delta;<var>s</var> is the severity gap between the query and a result, and <var>s</var><sub>max</sub> is the largest gap possible in that cohort's grading. We compare both measures with two baselines that never look at the image. One always answers the median grade, and the other returns random slides.</p>
+    <p>Here &Delta;<var>s</var> is the severity gap between the query and a result, and <var>s</var><sub>max</sub> is the largest gap possible under the cohort's grading. Both measures are compared with two baselines that do not use the image: always predicting the median grade, and random retrieval.</p>
   </div>
 </section>
 
 <section aria-labelledby="results">
   <div class="col">
     <h2 class="sec" id="results">Results</h2>
-    <p>These are the main slide-level results. The confidence intervals, the Yottixel results and the remaining controls are in the paper.</p>
+    <p>The main slide-level results are shown below. Confidence intervals, the Yottixel results and the remaining controls are reported in the paper.</p>
 
     <h3>The top match usually comes from the same patient</h3>
-    <p>The left panel shows how often the top result is another slide from the query's own patient when only the query slide is left out. Chance would be 0.7%. In the right panel, the open circle is top-1 accuracy under that setup, and the filled circle is accuracy after the patient is removed from the archive. Every system loses between 5 and 11 points.</p>
+    <p>The left panel shows the share of queries whose top result is another slide from the query's own patient when only the query slide is left out. The value expected by chance is 0.7%. In the right panel, the open circle is the top-1 accuracy under that protocol, and the filled circle is the accuracy after the patient is excluded. Every system loses between 5 and 11 points.</p>
   </div>
   <figure class="fig mid">
     <a href="assets/chart-provenance.webp"><img src="assets/chart-provenance.webp" width="2000" height="882" loading="lazy"
          alt="Two charts for nine systems on BRACS slides. Left: the share of queries whose top match comes from their own patient, between 52.5 and 65.4 percent for the seven foundation models, 47.5 percent for DenseNet-121 and 19.6 percent for ColorHist. Right: top-1 accuracy with the query slide left out and with the patient left out; every system drops when the patient is left out."></a>
-    <figcaption><span class="zoom-hint">Tap the figure to open it full size. </span><b>Provenance on BRACS slides.</b> Accuracy is top-1 over seven classes. Always answering the majority class gives .269.</figcaption>
+    <figcaption><span class="zoom-hint">Tap the figure to open it full size. </span><b>Provenance on BRACS slides.</b> Accuracy is top-1 over seven classes. Always predicting the majority class gives .269.</figcaption>
   </figure>
 
   <div class="col">
-    <h3>When the models miss, they miss by a little</h3>
-    <p>MAE@1 is the number of severity grades between a query and its top result. We measure it with the patient left out on BRACS and the center left out on PANDA. The dashed line is what you get by always answering the median grade. On BRACS every pathology encoder beats it, and TITAN is well ahead at 0.72. On PANDA, CONCH v1.5, TITAN and H-optimus-1 beat it, and the other encoders are roughly level with it.</p>
+    <h3>Errors fall close to the query in severity</h3>
+    <p>MAE@1 is the number of severity grades between a query and its top result, measured with the patient excluded on BRACS and the center excluded on PANDA. The dashed line marks the value obtained by always predicting the median grade. On BRACS, every pathology encoder improves on this baseline, and TITAN reaches 0.72. On PANDA, CONCH v1.5, TITAN and H-optimus-1 improve on it, and the remaining encoders are comparable to it.</p>
   </div>
   <figure class="fig mid">
     <a href="assets/chart-severity.webp"><img src="assets/chart-severity.webp" width="2000" height="817" loading="lazy"
@@ -557,23 +557,23 @@ section h3 { margin-top: 1.9rem; }
         </tbody>
       </table>
     </div>
-    <p class="table-note">&rho; is the Spearman correlation between severity gap and class similarity. More negative means a clearer order. The PANDA value is direction-balanced and shown with its exact permutation <i>p</i>. MAE@1 is measured with the patient left out on BRACS and the center left out on PANDA.</p>
+    <p class="table-note">&rho; is the Spearman correlation between severity gap and class similarity; more negative values indicate a clearer order. The PANDA value is direction-balanced and is shown with its exact permutation <i>p</i>. MAE@1 is measured with the patient excluded on BRACS and the center excluded on PANDA.</p>
   </details>
 </section>
 
 <section aria-labelledby="recommendations">
   <div class="col">
     <h2 class="sec" id="recommendations">Recommendations</h2>
-    <p>Both can be done today with the models people already use.</p>
+    <p>Neither recommendation requires a new encoder.</p>
   </div>
   <div class="recs">
     <div class="rec">
-      <h3>Leave the query's provenance out</h3>
-      <p>Say which unit you hold out. Report leave-one-patient-out next to leave-one-slide-out, at the coarsest level your dataset supports. The gap between the two is provenance inflation. It tells you about the evaluation, and it should not be credited to the model. If a dataset has no patient identifiers, as with PANDA, treat its numbers as upper bounds.</p>
+      <h3>Exclude the query's provenance</h3>
+      <p>State which unit is held out, and report leave-one-patient-out alongside leave-one-slide-out at the coarsest provenance unit the dataset supports. The difference between the two is provenance inflation, which is a property of the evaluation and not of the model. Where patient identifiers are unavailable, as in PANDA, the reported numbers should be read as upper bounds.</p>
     </div>
     <div class="rec rose">
       <h3>Use the severity order</h3>
-      <p>The embeddings already contain the ordering that a graded metric needs. Use it to rank candidates, and use it to score how far a wrong answer is from the right one. A severity-aware score also tells apart systems that look the same on plain accuracy.</p>
+      <p>The ordering required by a graded metric is already present in the embeddings. It can be used to rank candidates and to score how far an incorrect result is from the correct one. A severity-aware score also separates systems that plain accuracy does not distinguish.</p>
     </div>
   </div>
 </section>
@@ -582,11 +582,11 @@ section h3 { margin-top: 1.9rem; }
   <div class="col">
     <h2 class="sec" id="limitations">Limitations</h2>
     <ul class="plain">
-      <li>Both cohorts are public, and each comes from only a few centers.</li>
-      <li>PANDA has no patient identifiers. We can only estimate the patient effect there by analogy with BRACS.</li>
-      <li>A patient's slides are usually cut and stained together, so we cannot say whether the patient signal reflects shared biology or shared processing.</li>
-      <li>We ran the recoverability analyses only on BRACS regions. They show that a linear readout can reach the diagnostic signal. They do not show how to reach it without labels.</li>
-      <li>Our severity-aware metrics treat over-calling and under-calling as equally bad. A clinical weighting might not.</li>
+      <li>Both cohorts are public, and each comes from a small number of centers.</li>
+      <li>PANDA provides no patient identifiers, so the patient effect there can be estimated only by analogy with BRACS.</li>
+      <li>Slides from one patient are usually cut and stained together. We therefore cannot determine whether the patient signal reflects shared biology or shared processing.</li>
+      <li>The recoverability analyses were conducted only on BRACS regions. They show that a linear readout can reach the diagnostic signal, but not how to reach it without labels.</li>
+      <li>The severity-aware metrics weight over-calling and under-calling equally, whereas a clinical weighting might not.</li>
     </ul>
   </div>
 </section>
@@ -594,7 +594,7 @@ section h3 { margin-top: 1.9rem; }
 <section aria-labelledby="poster">
   <div class="col">
     <h2 class="sec" id="poster">Poster</h2>
-    <p>Our poster for ML4H 2026. <a href="assets/poster.pdf">Download the PDF</a>.</p>
+    <p>The poster for ML4H 2026 is available as a <a href="assets/poster.pdf">PDF</a>.</p>
   </div>
   <a class="poster" href="assets/poster.pdf"><img src="assets/poster-preview.webp" width="1200" height="1800" loading="lazy"
      alt="The conference poster: a title banner, the pipeline and example retrievals, three numbered results with charts, and the conclusions."></a>
