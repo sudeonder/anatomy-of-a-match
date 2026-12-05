@@ -26,12 +26,13 @@ Also:
 
 ## Editing
 
-- **Text.** Edit `index.html` directly. The numbers come from Tables 2 and 4 and Sections 4.1 to 4.6 of the paper; if a number changes in the paper, change it here too.
+- **Text.** Edit `index.html` directly. The numbers come from Tables 2 and 4 and Sections 4.1 to 4.6 of the paper. If a number changes in the paper, change it here too.
 - **Images.** `python tools/make_assets.py` rebuilds everything in `assets/` except the fonts and the poster:
   - `assets/thumbs/*.webp`: the two example queries and their top-5 results, white-balanced like the paper's Figure 1.
-  - `assets/pipeline.webp`, `assets/severity.webp`: the paper's figures at 2000 px wide.
+  - `assets/pipeline.webp`, `assets/severity-matrices.webp`: the pipeline figure and the class-similarity matrices at 2000 px wide.
   - `assets/social-preview.jpg`: the link preview.
   - It reads the figure files and data from `~/Downloads/ml4h_poster` and `~/Downloads/ml4h_cam_ready_figures` (see `--poster` and `--figs`), and prints the HTML for the example strips.
+- **Charts.** `python tools/make_charts.py` draws `assets/chart-provenance.webp` and `assets/chart-severity.webp` from the numbers in Tables 2 and 4. The same numbers are in the collapsible tables under the charts, so change both together.
 - **Poster.** `assets/poster.pdf` is a copy of `~/Downloads/ml4h_poster/poster.pdf`, and `assets/poster-preview.webp` is its preview image (1200 px wide). Replace both if the poster changes.
 - **Colors.** The pastel palette is the block of `--navy`, `--sky`, `--rose` ... variables at the top of the `<style>` in `index.html`; it matches the poster.
 - **Logo and icons.** `assets/bilkent.png` is the Bilkent emblem shown in the header. The button icons are inline SVG in `index.html`, so the page still makes no outside requests.

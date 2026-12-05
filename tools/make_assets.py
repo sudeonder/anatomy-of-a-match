@@ -2,7 +2,7 @@
 
   assets/thumbs/*.webp      slide thumbnails for the two example queries (white-balanced)
   assets/pipeline.webp      the pipeline panel of the paper's Figure 1
-  assets/severity.webp      the paper's Figure 2 (Virchow2 class-similarity matrices)
+  assets/severity-matrices.webp  Virchow2 class-similarity matrices (the compact version made for the poster)
   assets/social-preview.jpg link preview, 1200 x 630
 
 Run:  python tools/make_assets.py --poster ~/Downloads/ml4h_poster --figs ~/Downloads/ml4h_cam_ready_figures
@@ -71,9 +71,10 @@ def main():
     pipe = pdf_to_image(args.poster / "older_v1/figs/pipeline.pdf", 2000)
     pipe.save(ASSETS / "pipeline.webp", quality=88, method=6)
     print("\npipeline.webp", pipe.size)
-    sev = pdf_to_image(args.figs / "class_similarity_main.pdf", 2000)
-    sev.save(ASSETS / "severity.webp", quality=90, method=6)
-    print("severity.webp", sev.size)
+    # the compact version made for the poster: three panels, rho and p above each
+    sev = pdf_to_image(args.poster / "figs/severity.pdf", 2000)
+    sev.save(ASSETS / "severity-matrices.webp", quality=90, method=6)
+    print("severity-matrices.webp", sev.size)
 
     # ---- social preview: title over the overview figure
     ov = pdf_to_image(args.poster / "figs/overview.pdf", 1120)
